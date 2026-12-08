@@ -1,0 +1,76 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cv-rag-ai:latest
+    container_name: cv-rag-ai-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file:
+      - .env.docker
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      qdrant:
+        condition: service_started
+    volumes:
+      - app-storage:/var/www/html/storage
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cv-rag-ai:latest
+    container_name: cv-rag-ai-worker
+    restart: unless-stopped
+    command: php artisan queue:work --tries=1 --timeout=900 --sleep=3
+    env_file:
+      - .env.docker
+    environment:
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      qdrant:
+        condition: service_started
+    volumes:
+      - app-storage:/var/www/html/storage
+
+  mysql:
+    image: mysql:8.4
+    container_name: cv-rag-ai-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cv_rag_ai
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_ROOT_HOST: "%"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: cv-rag-ai-qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    container_name: cv-rag-ai-redis
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  qdrant-data:
+  app-storage:

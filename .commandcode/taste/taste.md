@@ -1,0 +1,2 @@
+- Communicates in Bengali (Bangla); prefers responses in Bengali. Confidence: 0.8
+- Tests the app locally in the Firefox browser with Docker Desktop running. Confidence: 0.7

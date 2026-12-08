@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.docker
+vendor
+node_modules
+storage/*.key
+storage/logs/*
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+.phpunit.result.cache
+.phpunit.cache
